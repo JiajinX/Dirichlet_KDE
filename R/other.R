@@ -104,7 +104,9 @@ co_aggregate <- function(x, comb, closure = TRUE) {
   if (closure) x <- closure(x)
   cols <- sort(unique(do.call(c, comb)))
   if (any(seq_len(ncol(x)) != cols)) stop("Problem with the comb settings.")
-  sapply(comb, function(cols) rowSums(x[, cols, drop = FALSE]))
+  res <- sapply(comb, function(cols) rowSums(x[, cols, drop = FALSE]))
+  colnames(res) <- NULL
+  res
 }
 
 dir_aggregate <- function(obj, comb) {

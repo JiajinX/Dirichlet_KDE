@@ -1,16 +1,14 @@
 invisible(lapply(dir("R", full.names = TRUE), source))
 
 msdst <- function(type = c("dirichlet", "normal"), no, D = 3, n = 100, r = 0,
-                  nsamp = 1e4, rep = 1) {
+                  c = 1, nsamp = 1e4, rep = 1) {
   type <- match.arg(type)
   if (r == 0) {
-    c <- 1
     IEsamp <- IE_samp
     IEmeas <- IE
     cn <- c("seed", "RF", "PI", "LSCV", "SCV", "LK",
             "RFh", "PIh", "LSCVh", "SCVh", "LKh")
   } else {
-    c <- 1.5
     IEsamp <- DIE_samp
     IEmeas <- DIE
     cn <- c("seed", "RF", "PI", "LSCV", "SCV", "RFh", "PIh", "LSCVh", "SCVh")

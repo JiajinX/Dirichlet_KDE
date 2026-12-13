@@ -9,14 +9,18 @@ IE_samp <- function(mix, n = 1e4, fct = 1.2) {
     q$alpha <- mode / h + 1
   } else { # normix
     m <- length(mix$pr)
-    D <- ncol(mix$Sigma)
-    spSig <- split(mix$Sigma, rep(1:m, each = D)) # Split sigma
-    heavySig <- lapply(spSig, function(x) {
-      dim(x) <- c(D, D)
-      diag(x) <- diag(x) * fct
-      x
-    })
-    q$Sigma <- do.call(rbind, heavySig)
+    if (is.vector(mix$mu)) {
+      q$Sigma <- mix$Sigma * fct
+    } else {
+      D <- ncol(mix$Sigma)
+      spSig <- split(mix$Sigma, rep(1:m, each = D)) # Split sigma
+      heavySig <- lapply(spSig, function(x) {
+        dim(x) <- c(D, D)
+        diag(x) <- diag(x) * fct
+        x
+      })
+      q$Sigma <- do.call(rbind, heavySig)
+    }
   }
   sp <- rmix(n, q)
   if (!isdir) sp <- ilrts(sp)
@@ -43,7 +47,7 @@ IE <- function(samp, est) {
 
 # Sample from uniform distribution
 DIE_samp <- function(mix, n = 1e4) {
-  D <- if (inherits(mix, "dirmix")) ncol(mix$alpha) else ncol(mix$mu) + 1
+  D <- if (inherits(mix, "dirmix")) NCOL(mix$alpha) else NCOL(mix$mu) + 1
   sp <- gtools::rdirichlet(n, rep(1, D))
   pdmix <- pdspx(sp, mix)
   idx <- rowSums(abs(pdmix) < 1e-10) == 0
@@ -58,5 +62,22 @@ DIE <- function(samp, est) {
   vol <- samp$vol
   iae <- mean(rowSums(abs(tpd - epd))) * vol
   ise <- mean(rowSums((tpd - epd)^2)) * vol
+  list(iae = iae, ise = ise)
+}
+
+IEbeta <- function(mix0, est, r) {
+  if (r == 0) {
+    dens <- function(x1, obj) dspx(cbind(x1, 1 - x1), obj)
+  } else {
+    dens <- function(x1, obj) {
+      pd <- pdspx(cbind(x1, 1 - x1), obj, proj = FALSE)
+      pd[, 1] - pd[, 2]
+    }
+  }
+  diffd <- function(x1) dens(x1, mix0) - dens(x1, est)
+  intg <- function(f) integrate(f, 0, 1, rel.tol = 1e-6, subdivisions = 1e3)$value
+  iae <- intg(function(x1) abs(diffd(x1)))
+  ise <- intg(function(x1) diffd(x1)^2)
+  if (r == 1) ise <- ise / 2
   list(iae = iae, ise = ise)
 }

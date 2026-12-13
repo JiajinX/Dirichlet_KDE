@@ -227,10 +227,11 @@ decbondary <- function(est1, est2, prior, threshold = NULL,
   contour(x$ax2, x$ax1, d, levels = level, drawlabels = FALSE, add = TRUE, ...)
 }
 
-betaplot <- function(obj, data = NULL,
-                     ymax = NULL, axl = 100, add = FALSE, ...) {
-  x <- seq(0, 1, length = 100)
-  d <- dspx(cbind(x, 1 - x), obj)
+betaplot <- function(obj, ymax = NULL, axl = 1000, add = FALSE, ...) {
+  z <- ifelse(inherits(obj, "normix"), 1e-10, 0)
+  x <- seq(0 + z, 1 - z, length = axl)
+  x <- cbind(x, 1 - x)
+  d <- dspx(x, obj)
   if (is.null(ymax)) ymax <- max(d)
   if (!add) {
     plot.new()
@@ -239,6 +240,6 @@ betaplot <- function(obj, data = NULL,
     axis(1)
     axis(2)
   }
-  lines(x, d, ...)
-  rug(data, ...)
+  lines(x[, 1], d, ...)
+  # rug(data, ...)
 }

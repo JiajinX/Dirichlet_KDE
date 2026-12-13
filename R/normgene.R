@@ -1,12 +1,16 @@
 # Generate random data from Gaussian mixture
 rnormix <- function(n, mix) {
-  ks::rmvnorm.mixt(n, mix$mu, mix$Sigma, props = mix$pr)
+  if (is.vector(mix$mu)) {
+    matrix(ks::rnorm.mixt(n, mix$mu, mix$Sigma, props = mix$pr))
+  } else ks::rmvnorm.mixt(n, mix$mu, mix$Sigma, props = mix$pr)
 }
 
 # Density of Gaussian mixture on Euclidean space
 dnormix <- function(x, mix, log = FALSE) {
   if (is.vector(x)) x <- t(x)
-  d <- ks::dmvnorm.mixt(x, mix$mu, mix$Sigma, props = mix$pr)
+  d <- if (is.vector(mix$mu)) {
+    ks::dnorm.mixt(c(x), mix$mu, mix$Sigma, props = mix$pr)
+  } else ks::dmvnorm.mixt(x, mix$mu, mix$Sigma, props = mix$pr)
   if (log) d <- log(d)
   d
 }
@@ -55,10 +59,14 @@ dSnormix <- function(x, mix, log = FALSE) {
 # Partial derivative of Gaussian mixture on Simplex
 pdnormix <- function(x, mix, proj = TRUE) {
   if (is.vector(x)) x <- t(x)
+  if (is.vector(mix$mu)) { # D = 1 (Beta-type case)
+    mix$mu <- matrix(mix$mu)
+    mix$Sigma <- matrix(mix$Sigma^2)
+  }
   n <- nrow(x)
   D <- ncol(x)
-  m <- nrow(mix$mu)
   d <- D - 1
+  m <- nrow(mix$mu)
 
   ilrx <- ilrts(x)
   y <- ilrx$rx

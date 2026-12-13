@@ -12,7 +12,7 @@ gene_data <- function(n, mix, B, seed = NULL) {
 # Generate evaluate points for Monte Carlo method
 gene_eval <- function(mix, r = 0, neva = 1e3, seed = NULL) {
   if (!is.null(seed)) set.seed(seed)
-  D <- ifelse(inherits(mix, "dirmix"), ncol(mix$alpha), ncol(mix$mu) + 1)
+  D <- ifelse(inherits(mix, "dirmix"), NCOL(mix$alpha), NCOL(mix$mu) + 1)
   eva <- gtools::rdirichlet(neva, rep(1, D))
   deva <- if (r == 0) dspx(eva, mix) else pdspx(eva, mix)
   attr(mix, "evapoint") <- list(eva = eva, deva = deva)
@@ -22,7 +22,7 @@ gene_eval <- function(mix, r = 0, neva = 1e3, seed = NULL) {
 # Calculate MISE or DMISE by Monte Carlo method - mean(ISEs/DISEs)
 MISEmc <- function(h, mix, r = 0, c = NULL, verbose = FALSE) {
   if (r == 1 && is.null(c)) c <- 1.5
-  D <- ifelse(inherits(mix, "dirmix"), ncol(mix$alpha), ncol(mix$mu) + 1)
+  D <- ifelse(inherits(mix, "dirmix"), NCOL(mix$alpha), NCOL(mix$mu) + 1)
   evapoint <- attr(mix, "evapoint")
   data <- attr(mix, "data")
   if (is.null(evapoint) || is.null(data))
